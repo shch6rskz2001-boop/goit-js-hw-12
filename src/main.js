@@ -1,5 +1,7 @@
-import iziToast from "izitoast";
-import { getGalleryData } from "./js/pixabay-api";
+// main.js
+import 'izitoast/dist/css/iziToast.min.css';
+import iziToast from 'izitoast';
+import { getGalleryData } from './js/pixabay-api';
 import {
   createGallery,
   clearGallery,
@@ -7,17 +9,17 @@ import {
   hideLoader,
   showLoadMoreButton,
   hideLoadMoreButton,
-} from "./js/render-functions";
+} from './js/render-functions';
 
 let page = 1;
-let query = "";
+let query = '';
 let totalHits = 0;
 
-const form = document.querySelector(".search-form");
-const loadMoreBtn = document.querySelector(".load-more-btn");
+const form = document.querySelector('.search-form');
+const loadMoreBtn = document.querySelector('.load-more-btn');
 
-form.addEventListener("submit", onSubmitForm);
-loadMoreBtn.addEventListener("click", onLoadMore);
+form.addEventListener('submit', onSubmitForm);
+loadMoreBtn.addEventListener('click', onLoadMore);
 
 async function onSubmitForm(event) {
   event.preventDefault();
@@ -43,12 +45,14 @@ async function onSubmitForm(event) {
 
     createGallery(data.hits);
 
-    
     if (totalHits > 15) {
       showLoadMoreButton();
     }
   } catch (error) {
-    console.log(error);
+    console.error(error);
+    iziToast.error({
+      message: `Error: ${error.message}`,
+    });
   } finally {
     hideLoader();
   }
@@ -71,16 +75,17 @@ async function onLoadMore() {
       });
     }
 
-    const card = document
-      .querySelector(".gallery-item")
-      .getBoundingClientRect();
-
-    window.scrollBy({
-      top: card.height * 2,
-      behavior: "smooth",
-    });
+    // Плавний скрол на 2 висоти першої карточки
+    const card = document.querySelector('.gallery-item');
+    if (card) {
+      const { height } = card.getBoundingClientRect();
+      window.scrollBy({ top: height * 2, behavior: 'smooth' });
+    }
   } catch (error) {
-    console.log(error);
+    console.error(error);
+    iziToast.error({
+      message: `Error: ${error.message}`,
+    });
   } finally {
     hideLoader();
   }
