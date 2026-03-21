@@ -13,8 +13,7 @@ import {
 let page = 1;
 let query = '';
 let totalHits = 0;
-const perPage = 15;
-
+const perPage = 15; 
 
 const form = document.querySelector('.form');
 const loadMoreBtn = document.querySelector('.load-more-btn');
@@ -52,13 +51,18 @@ async function onSubmitForm(event) {
     
     if (totalHits > perPage) {
       showLoadMoreButton();
+    } else {
+      
+      iziToast.info({
+        message: "We're sorry, but you've reached the end of search results.",
+      });
     }
   } catch (error) {
     console.error(error);
     iziToast.error({ message: `Error: ${error.message}` });
   } finally {
     hideLoader();
-    event.target.reset(); 
+    event.target.reset();
   }
 }
 
@@ -71,6 +75,13 @@ async function onLoadMore() {
     const data = await getGalleryData(query, page);
     createGallery(data.hits);
 
+    
+    const card = document.querySelector('.gallery-item');
+    if (card) {
+      const { height } = card.getBoundingClientRect();
+      window.scrollBy({ top: height * 2, behavior: 'smooth' });
+    }
+
     const totalPages = Math.ceil(totalHits / perPage);
 
     if (page >= totalPages) {
@@ -81,13 +92,6 @@ async function onLoadMore() {
     } else {
       showLoadMoreButton();
     }
-
-    
-    const card = document.querySelector('.gallery-item');
-    if (card) {
-      const { height } = card.getBoundingClientRect();
-      window.scrollBy({ top: height * 2, behavior: 'smooth' });
-    }
   } catch (error) {
     console.error(error);
     iziToast.error({ message: `Error: ${error.message}` });
@@ -95,3 +99,4 @@ async function onLoadMore() {
     hideLoader();
   }
 }
+
