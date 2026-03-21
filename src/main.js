@@ -1,6 +1,5 @@
-// main.js
-import 'izitoast/dist/css/iziToast.min.css';
 import iziToast from 'izitoast';
+import 'izitoast/dist/css/iziToast.min.css';
 import { getGalleryData } from './js/pixabay-api';
 import {
   createGallery,
@@ -14,8 +13,10 @@ import {
 let page = 1;
 let query = '';
 let totalHits = 0;
+const perPage = 15;
 
-const form = document.querySelector('.search-form');
+
+const form = document.querySelector('.form');
 const loadMoreBtn = document.querySelector('.load-more-btn');
 
 form.addEventListener('submit', onSubmitForm);
@@ -25,7 +26,10 @@ async function onSubmitForm(event) {
   event.preventDefault();
 
   query = event.target.elements.search.value.trim();
-  if (!query) return;
+  if (!query) {
+    iziToast.info({ message: "Please enter a search query." });
+    return;
+  }
 
   page = 1;
   clearGallery();
@@ -45,37 +49,40 @@ async function onSubmitForm(event) {
 
     createGallery(data.hits);
 
-    if (totalHits > 15) {
+    
+    if (totalHits > perPage) {
       showLoadMoreButton();
     }
   } catch (error) {
     console.error(error);
-    iziToast.error({
-      message: `Error: ${error.message}`,
-    });
+    iziToast.error({ message: `Error: ${error.message}` });
   } finally {
     hideLoader();
+    event.target.reset(); 
   }
 }
 
 async function onLoadMore() {
   page += 1;
   showLoader();
+  hideLoadMoreButton(); 
 
   try {
     const data = await getGalleryData(query, page);
     createGallery(data.hits);
 
-    const totalPages = Math.ceil(totalHits / 15);
+    const totalPages = Math.ceil(totalHits / perPage);
 
     if (page >= totalPages) {
       hideLoadMoreButton();
       iziToast.info({
         message: "We're sorry, but you've reached the end of search results.",
       });
+    } else {
+      showLoadMoreButton();
     }
 
-    // Плавний скрол на 2 висоти першої карточки
+    
     const card = document.querySelector('.gallery-item');
     if (card) {
       const { height } = card.getBoundingClientRect();
@@ -83,9 +90,7 @@ async function onLoadMore() {
     }
   } catch (error) {
     console.error(error);
-    iziToast.error({
-      message: `Error: ${error.message}`,
-    });
+    iziToast.error({ message: `Error: ${error.message}` });
   } finally {
     hideLoader();
   }
